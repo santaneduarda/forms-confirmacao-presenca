@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Confirmação de Presença</title>
+    <meta charset="UTF-8" />
+    <title>Meu Site</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alumni+Sans+Pinstripe:ital@0;1&family=Amatic+SC:wght@400;700&family=Mea+Culpa&family=Passions+Conflict&family=Poiret+One&family=Rouge+Script&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <h1 class="amatic-sc-bold">Confirmação de Presença</h1>
+        <h4>Um momento especial merece ser compartilhado</h4>
+
+        <h3 class="poiret-one-regular">
+          Será uma comemoração leve, cheia de carinho, e a sua presença vai
+          tornar tudo ainda mais especial. Pra que tudo seja preparado com
+          cuidado, pedimos que confirme sua presença até 14/11/2025 pelo
+          formulário abaixo. Vai ser uma alegria enorme ter você com a gente
+          nesse dia tão marcante!
+        </h3>
+        <h4>Com carinho, Andreson e Eduarda🤍</h4>
+      </header>
+
+      <main>
+        <form id="confirmationForm">
+          <div class="form-section">
+            <h2 class="amatic-sc-bold">Nos diga:</h2>
+
+            <div class="form-group">
+              <label for="numGuests"
+                >Quantas pessoas você gostaria de confirmar?</label
+              >
+              <select id="numGuests" required>
+                <option value="" disabled selected>Selecione uma opção</option>
+                <option value="1">1 pessoa</option>
+                <option value="2">2 pessoas</option>
+                <option value="3">3 pessoas</option>
+                <option value="4">4 pessoas</option>
+                <option value="5">5 pessoas</option>
+                <option value="6">6 pessoas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section" id="guestsSection" style="display: none">
+            <h2>Informações dos Convidados</h2>
+            <div id="guestsContainer">
+              <!-- Os campos dos convidados serão inseridos aqui dinamicamente -->
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2>Mensagem</h2>
+            <div class="form-group">
+              <label for="message">Deixe uma mensagem (opcional):</label>
+              <textarea
+                id="message"
+                placeholder="Escreva sua mensagem aqui..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="btn-center">
+            <button type="submit" class="btn" id="submitBtn">
+              Confirmar Presença
+            </button>
+          </div>
+        </form>
+
+        <div id="successMessage" class="hidden">
+          <h3>Obrigado por sua confirmação!</h3>
+          <p class="poiret-one-regular">
+            Sua presença foi registrada com sucesso.
+          </p>
+        </div>
+
+        <div id="errorMessage" class="hidden">
+          <h3>Erro no envio</h3>
+          <p class="poiret-one-regular">
+            Ocorreu um erro ao enviar sua confirmação. Por favor, tente
+            novamente.
+          </p>
+        </div>
+      </main>
+
+      <footer>
+        <p class="poiret-one-regular">
+          © 2025 Confirmação de Presença. By Eduarda Santana
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      // URL DO SEU GOOGLE APPS SCRIPT - SUBSTITUA COM SUA URL
+      const SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbxJmV2pCwbPi8rac_aa1WbkZNG4HARm6YKxq1B8wbAIuXNLzxvdfxlBExynzHScSdiSVg/exec";
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const numGuestsSelect = document.getElementById("numGuests");
+        const guestsSection = document.getElementById("guestsSection");
+        const guestsContainer = document.getElementById("guestsContainer");
+        const confirmationForm = document.getElementById("confirmationForm");
+        const successMessage = document.getElementById("successMessage");
+        const errorMessage = document.getElementById("errorMessage");
+        const submitBtn = document.getElementById("submitBtn");
+
+        // Função para criar campos de convidados
+        function createGuestFields(numGuests) {
+          guestsContainer.innerHTML = "";
+
+          for (let i = 1; i <= numGuests; i++) {
+            const guestItem = document.createElement("div");
+            guestItem.className = "guest-item";
+            guestItem.innerHTML = `
+                        <h3>Convidado ${i}</h3>
+                        <div class="form-group">
+                            <label for="guestName${i}">Nome:</label>
+                            <input type="text" id="guestName${i}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirmar presença:</label>
+                            <div class="radio-group">
+                                <div class="radio-option">
+                                    <input type="radio" id="guestConfirm${i}" name="guestPresence${i}" value="Sim" required>
+                                    <label for="guestConfirm${i}">Sim, estarei presente</label>
+                                </div>
+                                <div class="radio-option">
+                                    <input type="radio" id="guestDecline${i}" name="guestPresence${i}" value="Não">
+                                    <label for="guestDecline${i}">Não poderei comparecer</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            guestsContainer.appendChild(guestItem);
+          }
+
+          guestsSection.style.display = "block";
+        }
+
+        // Event listener para mudança no número de convidados
+        numGuestsSelect.addEventListener("change", function () {
+          const numGuests = parseInt(this.value);
+          if (numGuests > 0) {
+            createGuestFields(numGuests);
+          } else {
+            guestsSection.style.display = "none";
+          }
+        });
+
+        // Event listener para envio do formulário
+        confirmationForm.addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          // Mostrar estado de carregamento
+          submitBtn.textContent = "Enviando...";
+          submitBtn.classList.add("loading");
+
+          try {
+            const numGuests = parseInt(numGuestsSelect.value);
+            const message = document.getElementById("message").value;
+
+            // Coletar dados dos convidados
+            const guests = [];
+            for (let i = 1; i <= numGuests; i++) {
+              const name = document.getElementById(`guestName${i}`).value;
+              const presence = document.querySelector(
+                `input[name="guestPresence${i}"]:checked`
+              ).value;
+
+              guests.push({
+                nome: name,
+                presenca: presence,
+              });
+            }
+
+            // Preparar dados para envio
+            const formData = new FormData();
+            formData.append("guests", JSON.stringify(guests));
+            formData.append("message", message);
+            formData.append("timestamp", new Date().toISOString());
+
+            // Enviar para o Google Apps Script
+            const response = await fetch(SCRIPT_URL, {
+              method: "POST",
+              body: formData,
+            });
+
+            if (response.ok) {
+              // Sucesso
+              confirmationForm.style.display = "none";
+              successMessage.classList.remove("hidden");
+              errorMessage.classList.add("hidden");
+
+              // Limpar formulário após 5 segundos
+              setTimeout(function () {
+                confirmationForm.reset();
+                guestsSection.style.display = "none";
+                confirmationForm.style.display = "block";
+                successMessage.classList.add("hidden");
+                submitBtn.textContent = "Confirmar Presença";
+                submitBtn.classList.remove("loading");
+              }, 5000);
+            } else {
+              throw new Error("Erro na resposta do servidor");
+            }
+          } catch (error) {
+            console.error("Erro:", error);
+            errorMessage.classList.remove("hidden");
+            submitBtn.textContent = "Confirmar Presença";
+            submitBtn.classList.remove("loading");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
+
